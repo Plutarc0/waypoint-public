@@ -67,7 +67,7 @@ export function shortDate(iso: string): string {
 }
 
 /**
- * The footer's parts: "Version 3", "Published", "updated 2 Dec 2026",
+ * The footer's parts: "Version 3", "Saved", "updated 2 Dec 2026",
  * "owner HR/Employee Relations", then the scope if any. The date is the last
  * content change (`updatedAt`), not the time of export. Empty parts are left out.
  */
@@ -82,7 +82,7 @@ export function footerParts(meta: ProcessMeta, scope?: string): string[] {
 	].filter((s): s is string => !!s);
 }
 
-/** The footer as one line: "Version 3 · Published · updated 2 Dec 2026 · owner HR" */
+/** The footer as one line: "Version 3 · Saved · updated 2 Dec 2026 · owner HR" */
 export const footerText = (meta: ProcessMeta, scope?: string) => footerParts(meta, scope).join(' · ');
 
 /**

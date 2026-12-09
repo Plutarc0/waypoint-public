@@ -13,7 +13,7 @@ export const STATUS_LABEL: Record<ProcessStatus, string> = {
 	draft: 'Draft',
 	review: 'In review',
 	// Stored as 'published' so older files still open; Waypoint itself publishes nothing
-	published: 'Final'
+	published: 'Saved'
 };
 
 export const EDGE_DEFAULTS = {
