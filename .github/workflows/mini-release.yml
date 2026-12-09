@@ -1,0 +1,59 @@
+# Waypoint Mini release: builds the portable one-file copy and publishes it as a GitHub release.
+#
+# Start it either way:
+#   - Actions tab > "Waypoint Mini release" > Run workflow (on main)
+#   - or push a tag mini-N (N = MINI_VERSION in scripts/build-portable.mjs)
+# The version comes from MINI_VERSION. Release notes come from release-notes/mini-N.md when that file exists.
+# The release is never marked "latest", so the release-NNN Windows copies stay the main download.
+name: Waypoint Mini release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['mini-*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Read the Mini version
+        id: v
+        run: |
+          n=$(sed -nE 's/^const MINI_VERSION = ([0-9]+);.*/\1/p' scripts/build-portable.mjs)
+          if [ -z "$n" ]; then echo "MINI_VERSION not found in scripts/build-portable.mjs"; exit 1; fi
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "mini-$n" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match MINI_VERSION $n: raise MINI_VERSION or fix the tag"; exit 1
+          fi
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+
+      - name: Stop if this release already exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "mini-${{ steps.v.outputs.n }}" > /dev/null 2>&1; then
+            echo "Release mini-${{ steps.v.outputs.n }} already exists: raise MINI_VERSION for a new one"; exit 1
+          fi
+
+      - run: npm ci
+
+      - run: npm run build:portable
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ steps.v.outputs.n }}
+        run: |
+          cp "build-portable/Waypoint Mini $N.html" "Waypoint-Mini-$N.html"
+          notes="release-notes/mini-$N.md"
+          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --notes "Waypoint Mini $N: the portable one-file Waypoint. Download Waypoint-Mini-$N.html, copy it anywhere and double-click it."; fi
+          gh release create "mini-$N" "Waypoint-Mini-$N.html" --target "$GITHUB_SHA" --title "Waypoint Mini $N" --latest=false "$@"

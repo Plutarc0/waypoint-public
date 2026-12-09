@@ -1,0 +1,6 @@
+{
+	"navigationFallback": {
+		"rewrite": "/index.html",
+		"exclude": ["/redirect.html", "/_app/*", "/*.{css,js,svg,png,ico,woff2,json}"]
+	}
+}

@@ -1,0 +1,1338 @@
+/* Fonts (B42): only the latin and latin-ext subsets of the two fontsource packages, with the
+   same family names, weight axis and unicode-range as fontsource's own index.css. The
+   Vietnamese subsets are left out (about 16 KB). */
+@font-face {
+	font-family: 'Public Sans Variable';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 100 900;
+	src: url('@fontsource-variable/public-sans/files/public-sans-latin-ext-wght-normal.woff2') format('woff2-variations');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'Public Sans Variable';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 100 900;
+	src: url('@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2') format('woff2-variations');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Bricolage Grotesque Variable';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 200 800;
+	src: url('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-wght-normal.woff2') format('woff2-variations');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'Bricolage Grotesque Variable';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 200 800;
+	src: url('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Waypoint design tokens ----------------------------------------------------
+   Cartographic: cool survey paper, slate ink, route blue for connections,
+   signal amber for decisions, moss for starts. */
+:root {
+	color-scheme: light;
+
+	--paper: #eef2ef;
+	--panel: #f9faf8;
+	--surface: #ffffff;
+	--ink: #1c2b33;
+	--ink-2: #52626a;
+	--ink-3: #7e8c92;
+	--rule: #d8e0dc;
+	--rule-strong: #b9c5c0;
+
+	/* Meaning colours from the Okabe-Ito set (B51: tested for colour-blind readers, no red-green pair) */
+	--route: #0072b2;
+	--route-soft: #dce7f4;
+	--signal: #e69f00;
+	--moss: #009e73;
+	--alert: #d55e00;
+	/* Words in a meaning colour: the same hue, dark enough for 4.5:1 on white and on its soft fill */
+	--alert-ink: #a64900;
+	--alert-ink-2: #7a1f14;
+	--alert-soft-2: #fdecea;
+	--alert-edge: #e3a59c;
+	--route-strong: #005a8c;
+	--alert-soft: #f6e3e0;
+	--signal-soft: #fff6e3;
+	--signal-soft-2: #fbefd5;
+	--signal-soft-3: #f7e2b5;
+	--signal-ink: #8a5a00;
+	--signal-ink-2: #b0700a;
+	/* Text on a filled meaning colour or a lane colour */
+	--on-accent: #ffffff;
+	--on-route: #ffffff;
+	--on-ink: #ffffff;
+	--shade-rgb: 28 43 51;
+	--dots: #c3cec9;
+	/* Shadows and the dimmed backdrop behind dialogs, as "r g b" for rgb(var(--x) / alpha) */
+	--shadow-rgb: 28 43 51;
+	--scrim-rgb: 14 23 30;
+
+	--font-ui: 'Public Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-display: 'Bricolage Grotesque Variable', 'Public Sans Variable', system-ui, sans-serif;
+
+	--topbar-h: 56px;
+	--lib-w: 264px;
+	--insp-w: 320px;
+
+	/* LAYERS (z-index). Use these names, never a bare number, for anything that sits
+	   on top of something else.
+	   Page level, lowest first. The canvas and the top bar each form their own
+	   stacking context, so nothing inside the canvas (Overview, Path view, focus
+	   mode, Svelte Flow's own 1000+ values) can ever cover the top bar or its menus. */
+	--z-canvas: 0; /* main area: map, Overview, Path view, focus mode */
+	--z-drawer: 30; /* process list sliding over the canvas on small screens */
+	--z-topbar: 40; /* top bar and its menus (File), above every view and drawer */
+	--z-toast: 50; /* messages at the bottom of the screen */
+	--z-dialog: 60; /* modal dialogs (infographic export) above everything */
+	/* Inside the canvas only (compared with each other, not with the page) */
+	--zc-view: 30; /* full-screen views over the map: Overview */
+	--zc-popover: 40; /* shape menu after dropping an arrow on empty space */
+	--zc-controls: 45; /* Map / Overview / Path view switch and the focus pill */
+	/* Inside the top bar only */
+	--zt-menu: 20; /* Export menu */
+	/* Inside Svelte Flow only (compared with its own values: panels 5, connection line 1001) */
+	--zf-edge-lift: 2; /* B75: arrows of a hovered or selected step, above steps (1) and their pills */
+	--zf-hover: 1000; /* hovered step rises above its neighbours, so its hover card is not covered */
+	--zf-toolbar: 1001; /* step toolbar, above every step and above the Add to map panel */
+	/* Inside one step, lane or phase (or its toolbar) only */
+	--zn-edit: 5; /* in-place name editor */
+	--zn-popover: 10; /* shape and icon menus of the step toolbar */
+	--zn-card: 20; /* hover card with a step's details */
+	/* Inside the details panel only */
+	--zp-close: 2; /* close button over the panel's content */
+}
+
+/* B51 dark theme (mock-up b51-dark-mode.html, approved): set on <html> by app.html and applyTheme() */
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--paper: #15222c;
+	--panel: #182731;
+	--surface: #1d2e39;
+	--ink: #eef3f6;
+	--ink-2: #b4c3cc;
+	--ink-3: #8299a6;
+	--rule: #2c3f4b;
+	--rule-strong: #3d5361;
+	/* Okabe-Ito sky blue: the route blue reads on dark paper; the others keep their colour */
+	--route: #56b4e9;
+	--route-soft: #21374a;
+	--route-strong: #8ccbf0;
+	--alert-ink: #f5a06b;
+	--alert-ink-2: #ffb38a;
+	--alert-soft: #43281c;
+	--alert-soft-2: #43281c;
+	--alert-edge: #8a4a2a;
+	--signal-soft: #3a3018;
+	--signal-soft-2: #3a3018;
+	--signal-soft-3: #4a3c1a;
+	--signal-ink: #f0c060;
+	--signal-ink-2: #f0b44c;
+	--on-route: #15222c;
+	--on-ink: #15222c;
+	--shade-rgb: 255 255 255;
+	--dots: #26363f;
+	--shadow-rgb: 0 0 0;
+	--scrim-rgb: 0 0 0;
+}
+[data-theme='dark'] .grid-tools button:hover,
+[data-theme='dark'] .grid-tools button.remove-empty.ready {
+	background: var(--rule);
+	box-shadow: none;
+}
+[data-theme='dark'] .version.v-dev {
+	color: #ffd98a;
+	background: #5a4210;
+	box-shadow: none;
+}
+[data-theme='dark'] .status {
+	background: var(--rule);
+}
+[data-theme='dark'] .status.s-review {
+	background: #4a3c1a;
+	color: #f0c060;
+}
+[data-theme='dark'] .status.s-published {
+	background: #173c2c;
+	color: #7fd8ae;
+}
+.theme-switch {
+	flex: none;
+	width: 32px;
+	height: 32px;
+	border: 1px solid var(--rule);
+	border-radius: 8px;
+	background: var(--surface);
+	color: var(--ink-2);
+	font-size: 16px;
+	cursor: pointer;
+}
+.theme-switch:hover {
+	border-color: var(--ink-3);
+}
+.theme-switch:focus-visible {
+	outline: 2px solid var(--route);
+	outline-offset: 1px;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	height: 100%;
+	background: var(--panel);
+	color: var(--ink);
+	font-family: var(--font-ui);
+	font-size: 14px;
+	line-height: 1.45;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* App shell ----------------------------------------------------------------- */
+.app {
+	--lib-cur: var(--lib-w);
+	--insp-cur: var(--insp-w);
+	display: grid;
+	grid-template-columns: var(--lib-cur) minmax(0, 1fr) var(--insp-cur);
+	grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+	height: 100vh;
+	height: 100dvh;
+	transition: grid-template-columns 0.2s ease;
+}
+.app.library-closed {
+	--lib-cur: 0px;
+}
+/* Title bar folded away (Andre, 8 Dec): the map takes its row; a ☰ button at the top left brings it back */
+.app.topbar-hidden {
+	--topbar-h: 0px;
+}
+/* Kept in its grid row at no height, so the panels below keep their places */
+.app.topbar-hidden .topbar {
+	visibility: hidden;
+	overflow: hidden;
+	border-bottom-width: 0;
+}
+.icon-btn.topbar-show {
+	position: fixed;
+	top: 8px;
+	left: 8px;
+	z-index: var(--z-topbar);
+	background: var(--surface);
+	border: 1px solid var(--rule-strong);
+	box-shadow: 0 4px 14px rgb(var(--shadow-rgb) / 0.12);
+}
+.app.outline-closed {
+	--insp-cur: 0px;
+}
+/* A closed outline keeps no border: in its 0 px column the 1 px line made the page scroll (B52 hand test) */
+.app.outline-closed .outline-pane {
+	border-left-width: 0;
+}
+.outline-pane {
+	position: relative;
+}
+/* Outline (B52): a labelled tab on the right edge brings the hidden outline back */
+/* A narrow vertical tab flush against the right edge (Andre's look, 01:40): chevron on top, then the word */
+.outline-tab {
+	position: fixed;
+	right: 0;
+	top: calc(var(--topbar-h) + 56px);
+	z-index: var(--z-drawer);
+	box-sizing: border-box;
+	width: 24px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 0 10px;
+	line-height: 1;
+	border: 1px solid var(--rule-strong);
+	border-right: 0;
+	border-radius: 8px 0 0 8px;
+	background: var(--surface);
+	color: var(--ink);
+	font: inherit;
+	font-size: 12.5px;
+	font-weight: 600;
+	box-shadow: 0 4px 14px rgb(var(--shadow-rgb) / 0.12);
+	cursor: pointer;
+}
+.outline-tab .chev {
+	font-size: 14px;
+}
+.outline-tab .word {
+	writing-mode: vertical-rl;
+	letter-spacing: 0.02em;
+}
+button.outline-tab:focus-visible {
+	outline-offset: -3px;
+}
+.outline-tab:hover {
+	background: var(--route-soft);
+}
+.outline-tab:focus-visible,
+.proc-btn:focus-visible {
+	outline: 2px solid var(--route);
+	outline-offset: 1px;
+}
+button.status {
+	border: 0;
+	font-family: inherit;
+	cursor: pointer;
+}
+.used-pill {
+	flex: none;
+	padding: 2px 9px;
+	border: 1px solid var(--rule-strong);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--ink-2);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+/* Views: map, overview, path ------------------------------------------------- */
+.canvas {
+	--z: 1;
+}
+/* Spans the canvas so a wide bar is not squeezed into half of it; only its children take clicks */
+.view-bar {
+	position: absolute;
+	top: 12px;
+	left: 12px;
+	right: 12px;
+	z-index: var(--zc-controls);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	pointer-events: none;
+}
+.view-bar > * {
+	pointer-events: auto;
+}
+/* Calm canvas (B35): Map / Overview / Path view, a divider, then Grid and its tools, in one bar */
+.view-pill {
+	display: inline-flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	max-width: 100%;
+	padding: 3px;
+	background: var(--surface);
+	border: 1px solid var(--rule-strong);
+	border-radius: 10px;
+	box-shadow: 0 6px 18px rgb(var(--shadow-rgb) / 0.1);
+}
+.view-sep {
+	width: 1px;
+	height: 20px;
+	margin: 0 4px;
+	background: var(--rule-strong);
+}
+.view-switch {
+	display: inline-flex;
+}
+/* Calm canvas (B35): the minimap shows while the map moves and fades out at rest */
+.svelte-flow__minimap {
+	transition: opacity 0.4s ease;
+}
+.canvas.minimap-rest .svelte-flow__minimap:not(:hover) {
+	opacity: 0;
+	pointer-events: none;
+}
+.view-switch button {
+	padding: 6px 14px;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--ink-2);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.view-switch button:hover {
+	color: var(--ink);
+}
+.view-switch button.on {
+	background: var(--ink);
+	color: var(--on-ink);
+}
+.view-switch button:focus-visible,
+.focus-pill button:focus-visible {
+	outline: 2px solid var(--route);
+	outline-offset: 2px;
+}
+.focus-pill {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 6px 5px 14px;
+	background: var(--ink);
+	color: var(--on-ink);
+	border-radius: 999px;
+	font-size: 13px;
+	font-weight: 600;
+	box-shadow: 0 6px 18px rgb(var(--shadow-rgb) / 0.2);
+}
+.focus-pill button {
+	padding: 4px 10px;
+	border: 1px solid rgba(255, 255, 255, 0.35);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--on-accent);
+	font: inherit;
+	font-size: 12.5px;
+	cursor: pointer;
+}
+.focus-pill button.strong {
+	background: var(--surface);
+	color: var(--ink);
+	border-color: var(--surface);
+}
+/* Role and task grid: the switch and its tools, after the divider in the view bar */
+.grid-tools {
+	display: inline-flex;
+	gap: 2px;
+}
+.grid-tools button {
+	padding: 6px 12px;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--ink-2);
+	font: inherit;
+	font-size: 12.5px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.grid-tools button:hover {
+	color: var(--ink);
+	background: var(--paper-2, #f1f4f6);
+}
+.grid-tools button:disabled {
+	color: var(--ink-3);
+	background: transparent;
+	cursor: default;
+}
+/* Remove empty columns: clickable it has the hover look all the time; greyed out it is clearly faded */
+.grid-tools button.remove-empty.ready {
+	color: var(--ink);
+	background: var(--paper-2, #eef2f4);
+	box-shadow: inset 0 0 0 1px #9fb0b8;
+}
+.grid-tools button.remove-empty.ready:hover {
+	background: #e2e9ec;
+}
+.grid-tools button.remove-empty:disabled {
+	color: #9aa7ad;
+	background: transparent;
+	box-shadow: none;
+	font-weight: 500;
+}
+.grid-tools button.on {
+	background: var(--ink);
+	color: var(--on-ink);
+}
+.grid-tools button:focus-visible {
+	outline: 2px solid var(--route);
+	outline-offset: 2px;
+}
+/* An empty cell under the pointer, and where Tab and Enter would put the next card */
+.grid-cell {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: grid;
+	place-items: center;
+	border: 2px dashed color-mix(in srgb, var(--route) 45%, transparent);
+	border-radius: 12px;
+	pointer-events: none;
+}
+.grid-cell span {
+	padding: 3px 8px;
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--surface) 85%, transparent);
+	color: var(--route);
+	font-size: 12px;
+	font-weight: 600;
+}
+.grid-cell:not(.addable):not(.next) {
+	border-color: color-mix(in srgb, var(--route) 22%, transparent);
+}
+.grid-cell.next {
+	border-color: color-mix(in srgb, var(--route) 30%, transparent);
+	border-style: dotted;
+}
+
+/* Arrows off the highlighted path or phase fade back */
+.svelte-flow__edge-path.dim,
+.svelte-flow__edge-label.dim {
+	opacity: 0.12;
+}
+.svelte-flow__edge-path {
+	transition: opacity 0.2s ease;
+}
+
+/* Phase bands sit behind steps and let clicks through, except their name and boundary */
+.svelte-flow__node-phase {
+	pointer-events: none !important;
+	cursor: default;
+}
+
+/* Zoom-aware arrow labels */
+.canvas.zoom-mid .svelte-flow__edge-label:not(.transparent) {
+	font-size: 14px;
+}
+.canvas.zoom-far .svelte-flow__edge-label:not(.transparent) {
+	font-size: 19px;
+	padding: 3px 12px;
+}
+
+/* Canvas editing ------------------------------------------------------------ */
+/* Cursors (B53): the arrow on the background, lanes, phases and cards; a hand only while
+   Space is held (open) or the map is being panned or a card dragged (closed). Buttons keep
+   the pointing finger. */
+.canvas .svelte-flow__pane.selection,
+.canvas .svelte-flow__pane.draggable,
+.canvas .svelte-flow__node.selectable,
+.canvas .svelte-flow__node.draggable {
+	cursor: default;
+}
+.canvas.space-pan .svelte-flow__pane {
+	cursor: grab;
+}
+.canvas .svelte-flow__pane.dragging,
+.canvas .svelte-flow__node.draggable.dragging {
+	cursor: grabbing;
+}
+/* A box selection leaves no frame to grab: dragging any selected card moves them all,
+   and a drag between them starts a new box (B53b: @xyflow/svelte 1.x calls the frame
+   selection-wrapper; nodesselection is React Flow's name) */
+.svelte-flow__selection-wrapper {
+	display: none;
+}
+/* Steps showing their hover card rise above their neighbours so it is not covered
+   (B75: only then, so the hovered card's arrows stay above its pills the rest of the time) */
+.svelte-flow__node-step:has(.hover-card) {
+	z-index: var(--zf-hover) !important;
+}
+/* Toolbar wrappers reuse the edge-label element; strip the label pill styling */
+.svelte-flow__edge-label.transparent {
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+.svelte-flow__node-toolbar {
+	z-index: var(--zf-toolbar) !important;
+}
+
+.topbar {
+	/* Own stacking context above the canvas, so its menus open over every view */
+	position: relative;
+	z-index: var(--z-topbar);
+	grid-column: 1 / -1;
+	/* Never widens the page (B37); the editor's fit routine shortens the bar instead */
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 0 14px 0 10px;
+	background: var(--panel);
+	border-bottom: 1px solid var(--rule-strong);
+	min-width: 0;
+}
+
+.library {
+	overflow: hidden;
+	background: var(--panel);
+	border-right: 1px solid var(--rule);
+	min-width: 0;
+}
+.outline-pane {
+	overflow: hidden;
+	background: var(--panel);
+	border-left: 1px solid var(--rule);
+	min-width: 0;
+}
+.canvas {
+	/* Own stacking context: the views inside it stay below the top bar */
+	position: relative;
+	z-index: var(--z-canvas);
+	min-width: 0;
+	min-height: 0;
+	background: var(--paper);
+}
+
+/* Top bar ------------------------------------------------------------------- */
+.icon-btn {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--ink);
+	cursor: pointer;
+}
+.icon-btn:hover {
+	background: var(--route-soft);
+}
+.icon-btn path {
+	stroke: currentColor;
+	stroke-width: 1.6;
+	stroke-linecap: round;
+}
+.icon-btn:disabled {
+	opacity: 0.35;
+	cursor: default;
+	background: transparent;
+}
+.icon-btn:focus-visible {
+	outline: 2px solid var(--route);
+	outline-offset: 1px;
+}
+.history {
+	display: flex;
+	gap: 2px;
+	flex: none;
+}
+
+.brand {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding-right: 14px;
+	border-right: 1px solid var(--rule);
+	font-family: var(--font-display);
+	font-size: 18px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+.brand .b-start {
+	fill: var(--moss);
+}
+.brand .b-route {
+	fill: none;
+	stroke: var(--route);
+	stroke-width: 2.2;
+	stroke-linecap: round;
+}
+.brand .b-gate {
+	fill: var(--signal);
+}
+
+/* The title inside shrinks first. Its parts never paint over undo and redo (B37): what does not
+   fit is clipped, and the fit routine in the editor shortens the bar until nothing is clipped.
+   (min-content cannot be used: with field-sizing the title's min-content is its whole text.) */
+.doc-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: clip;
+	overflow-clip-margin: 6px;
+}
+/* Breadcrumb back to the map a sub-process was opened from (B12): short, so the title and Find keep their room */
+.crumb {
+	display: inline-flex;
+	flex: 0 1 auto;
+	min-width: 0;
+	max-width: 150px;
+	gap: 3px;
+	align-items: center;
+	padding: 3px 8px;
+	border: 1px solid var(--rule);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--ink-2);
+	font: inherit;
+	font-size: 12.5px;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.crumb span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.crumb:hover {
+	color: var(--route);
+	border-color: var(--route);
+}
+.crumb-sep {
+	flex: none;
+	color: var(--ink-2);
+}
+/* Tightest fit: "Local mode" gives way to the theme button (B51); the process list says where maps are saved */
+.topbar.fit-3 .local {
+	display: none;
+}
+.topbar.fit-3 .title {
+	min-width: 72px;
+}
+/* The title takes the width of its text, up to the free space: it shrinks before the status tag,
+   save state, undo buttons or anything right of them would move (B25) */
+.title {
+	field-sizing: content;
+	flex: 0 1 auto;
+	min-width: 120px;
+	padding: 5px 8px;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--ink);
+	font-family: var(--font-display);
+	font-size: 19px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+}
+.title:hover {
+	border-color: var(--rule-strong);
+}
+.title:focus {
+	outline: none;
+	border-color: var(--route);
+	background: var(--surface);
+}
+/* Which build this window runs (B30): prod quiet grey, dev amber so it is never mistaken for prod */
+.version {
+	flex: none;
+	padding: 2px 8px;
+	border-radius: 6px;
+	font-size: 11.5px;
+	font-weight: 600;
+	white-space: nowrap;
+	color: var(--ink-3);
+}
+.version.v-dev {
+	color: #5a3d00;
+	background: #ffd56b;
+	box-shadow: inset 0 0 0 1px #d9a400;
+}
+.version.v-unknown {
+	color: var(--ink-3);
+	font-style: italic;
+}
+.status {
+	flex: none;
+	padding: 2px 9px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	background: #e3e8e6;
+	color: var(--ink-2);
+}
+.status.s-review {
+	background: #f8ebcf;
+	color: #7a5208;
+}
+.status.s-published {
+	background: #dcefe3;
+	color: #1f5a3c;
+}
+.save {
+	flex: none;
+	font-size: 12px;
+	color: var(--ink-3);
+	white-space: nowrap;
+}
+.save.error {
+	color: var(--alert-ink);
+	font-weight: 600;
+}
+.spacer {
+	flex: 1;
+}
+
+.segmented {
+	display: inline-flex;
+	padding: 2px;
+	border: 1px solid var(--rule-strong);
+	border-radius: 8px;
+	background: var(--surface);
+}
+.segmented button {
+	padding: 5px 12px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--ink-2);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.segmented button.on {
+	background: var(--ink);
+	color: var(--on-ink);
+}
+
+.ghost,
+.primary {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 14px;
+	border-radius: 6px;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	white-space: nowrap;
+}
+.ghost {
+	border: 1px solid var(--rule-strong);
+	background: var(--surface);
+	color: var(--ink);
+}
+.ghost:hover {
+	border-color: var(--ink-3);
+}
+.ghost svg path {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.primary {
+	border: 1px solid var(--route);
+	background: var(--route);
+	color: var(--on-route);
+}
+.primary:hover {
+	background: var(--route-strong);
+}
+.primary:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.file-menu {
+	position: relative;
+}
+/* The File menu sits at the left of the bar, so it opens to the right */
+.file-menu .menu {
+	left: 0;
+	right: auto;
+	width: 240px;
+}
+.menu .menu-head {
+	display: block;
+	padding: 4px 10px 2px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--ink-3);
+}
+.menu {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: var(--zt-menu);
+	width: 220px;
+	padding: 6px;
+	background: var(--surface);
+	border: 1px solid var(--rule-strong);
+	border-radius: 10px;
+	box-shadow: 0 12px 32px rgb(var(--shadow-rgb) / 0.14);
+}
+.menu button {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+	padding: 7px 10px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--ink);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.menu button:hover {
+	background: var(--route-soft);
+}
+.menu button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+.menu strong {
+	font-size: 13.5px;
+	font-weight: 600;
+}
+.menu .fmt {
+	font-size: 11.5px;
+	color: var(--ink-3);
+	font-family: Consolas, monospace;
+}
+.menu .menu-option {
+	padding-left: 18px;
+	font-size: 12.5px;
+	color: var(--ink-2);
+}
+.menu .check {
+	width: 14px;
+	color: var(--route);
+	font-weight: 700;
+}
+.menu hr {
+	border: 0;
+	border-top: 1px solid var(--rule);
+	margin: 5px 4px;
+}
+
+.account .local {
+	font-size: 12px;
+	color: var(--ink-3);
+	white-space: nowrap;
+}
+.avatar {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background: var(--route);
+	color: var(--on-route);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.topbar button:focus-visible,
+.topbar input:focus-visible {
+	outline: 2px solid var(--route);
+	outline-offset: 2px;
+}
+
+/* Sign-in gate ---------------------------------------------------------------- */
+.signin {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	justify-items: start;
+	gap: 10px;
+	padding: 24px;
+	max-width: 520px;
+	margin: 0 auto;
+}
+.signin h2 {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: 26px;
+	line-height: 1.2;
+}
+.signin p {
+	margin: 0 0 8px;
+	color: var(--ink-2);
+}
+
+/* Toast ----------------------------------------------------------------------- */
+.toast {
+	position: fixed;
+	left: 50%;
+	bottom: 24px;
+	z-index: var(--z-toast);
+	transform: translateX(-50%);
+	max-width: min(560px, calc(100vw - 32px));
+	padding: 10px 16px;
+	border-radius: 8px;
+	background: var(--ink);
+	color: var(--on-ink);
+	font-size: 13.5px;
+	box-shadow: 0 10px 30px rgb(var(--shadow-rgb) / 0.25);
+	animation: toast-in 0.18s ease-out;
+}
+@keyframes toast-in {
+	from {
+		opacity: 0;
+		transform: translate(-50%, 8px);
+	}
+}
+
+/* Svelte Flow theme ------------------------------------------------------------ */
+.svelte-flow {
+	--xy-background-color: var(--paper);
+	--xy-background-pattern-color: var(--dots);
+	--xy-edge-stroke: var(--route);
+	--xy-edge-stroke-width: 2;
+	--xy-edge-stroke-selected: var(--signal);
+	--xy-connectionline-stroke: var(--route);
+	--xy-connectionline-stroke-width: 2;
+	--xy-minimap-background-color: var(--panel);
+	--xy-minimap-mask-background-color: color-mix(in srgb, var(--paper) 70%, transparent);
+	--xy-controls-button-background-color: var(--surface);
+	--xy-controls-button-border-color: var(--rule);
+	--xy-controls-button-color: var(--ink);
+	--xy-attribution-background-color: transparent;
+	font-family: var(--font-ui);
+	background: var(--paper);
+}
+.svelte-flow__background {
+	background: var(--paper);
+}
+.svelte-flow__edge-path {
+	stroke: var(--route);
+	stroke-width: 2;
+}
+.svelte-flow__edge.selected .svelte-flow__edge-path,
+.svelte-flow__edge:focus-visible .svelte-flow__edge-path {
+	stroke: var(--signal);
+	stroke-width: 2.5;
+}
+.svelte-flow__edge-label {
+	padding: 2px 8px;
+	border: 1px solid var(--rule-strong);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--ink);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+/* Lanes sit underneath everything and let clicks fall through to the map. */
+.svelte-flow__node-lane {
+	pointer-events: none !important;
+	cursor: default;
+}
+.svelte-flow__node-lane .lane-head {
+	pointer-events: all;
+}
+
+/* Connection pills (B75, mock-up b75-edit-pills.html v2): gone at rest; on a hovered or selected card
+   one pill per side, as wide as the old dot (10 px) and centred on the edge, as long as the side minus
+   its 12 px corners; diamonds and circles get short pills at their tips. Drag from one to draw an arrow */
+.svelte-flow__handle {
+	width: 10px;
+	height: 10px;
+	min-width: 0;
+	min-height: 0;
+	border: 1.5px solid var(--route);
+	border-radius: 5px;
+	background: var(--surface);
+	opacity: 0;
+	pointer-events: none;
+	cursor: crosshair;
+	transition: opacity 0.12s ease;
+}
+.svelte-flow__handle.pill.svelte-flow__handle-left,
+.svelte-flow__handle.pill.svelte-flow__handle-right {
+	height: max(10px, calc(100% - 24px));
+}
+.svelte-flow__handle.pill.svelte-flow__handle-top,
+.svelte-flow__handle.pill.svelte-flow__handle-bottom {
+	width: max(10px, calc(100% - 24px));
+}
+.svelte-flow__handle.pill.tip.svelte-flow__handle-left,
+.svelte-flow__handle.pill.tip.svelte-flow__handle-right {
+	height: 18px;
+}
+.svelte-flow__handle.pill.tip.svelte-flow__handle-top,
+.svelte-flow__handle.pill.tip.svelte-flow__handle-bottom {
+	width: 18px;
+}
+.svelte-flow__node:hover .svelte-flow__handle,
+.svelte-flow__node.selected .svelte-flow__handle,
+.svelte-flow__handle.drop,
+.svelte-flow__handle.connectingfrom,
+.svelte-flow__handle.connectingto,
+.svelte-flow__handle.valid {
+	opacity: 1;
+	pointer-events: all;
+}
+.svelte-flow__handle:hover,
+.svelte-flow__handle.hot,
+.svelte-flow__handle.connectingfrom {
+	background: var(--route-soft);
+}
+/* B75: the line that follows the pointer while an arrow is drawn is dashed (mock-up v2) */
+.svelte-flow__connection-path {
+	stroke-dasharray: 6 5;
+}
+/*
+ * R11: while a card is dragged, every card gets its own compositing layer, so the browser moves the
+ * dragged one without repainting the whole map (arrows included) on each frame. On a laptop simulated
+ * as 6 times slower this cut the work in a drag by about 30 to 45%. Only while dragging, so text
+ * stays sharp at every zoom the rest of the time.
+ */
+.canvas.card-drag .svelte-flow__node-step {
+	will-change: transform;
+}
+/* B75: arrows of the hovered and selected cards are drawn above those cards' pills */
+.svelte-flow__edge-wrapper:has(.lift) {
+	z-index: var(--zf-edge-lift) !important;
+}
+
+.svelte-flow__node-step:focus-visible {
+	outline: none;
+}
+.svelte-flow__node-step:focus-visible > .step > .shape > :first-child {
+	outline: 2px dashed var(--route);
+	outline-offset: 4px;
+}
+
+.svelte-flow__minimap {
+	border: 1px solid var(--rule-strong);
+	border-radius: 8px;
+	overflow: hidden;
+}
+.svelte-flow__controls {
+	border: 1px solid var(--rule-strong);
+	border-radius: 8px;
+	overflow: hidden;
+	box-shadow: none;
+}
+/* "Key" and "Minimap" buttons under the zoom buttons (B07, B08) */
+.svelte-flow__controls .key-toggle svg,
+.svelte-flow__controls .loop-toggle svg,
+.svelte-flow__controls .minimap-toggle svg {
+	fill: none;
+	max-width: 14px;
+	max-height: 14px;
+}
+.svelte-flow__controls .key-toggle svg path,
+.svelte-flow__controls .loop-toggle svg path,
+.svelte-flow__controls .minimap-toggle svg path {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.2;
+	stroke-linecap: round;
+}
+.svelte-flow__controls .key-toggle[aria-pressed='true'],
+.svelte-flow__controls .loop-toggle[aria-pressed='true'],
+.svelte-flow__controls .minimap-toggle[aria-pressed='true'] {
+	background: var(--route-soft);
+	color: var(--route);
+}
+
+/* Infographic view --------------------------------------------------------------
+   Theme colours come from THEMES in $lib/infographic.ts via --ig-* variables. */
+
+.canvas.ig {
+	background: var(--ig-bg);
+}
+.canvas.ig .svelte-flow {
+	--xy-background-color: var(--ig-bg);
+	--xy-background-pattern-color: var(--ig-dots);
+	--xy-minimap-background-color: var(--ig-surface);
+	--xy-minimap-mask-background-color: color-mix(in srgb, var(--ig-bg) 70%, transparent);
+	background: var(--ig-bg);
+}
+.canvas.ig .svelte-flow__background {
+	background: var(--ig-bg);
+}
+.canvas.ig .svelte-flow__edge-path {
+	stroke: var(--ig-edge);
+	stroke-width: 2.5;
+}
+.canvas.ig .svelte-flow__edge.selected .svelte-flow__edge-path,
+.canvas.ig .svelte-flow__edge:focus-visible .svelte-flow__edge-path {
+	stroke: var(--ig-text);
+}
+/* Arrowheads carry their colour inline, so this needs !important */
+/* Arrowheads follow the route colour in every view (B51): maps saved before keep #1F5FA8 in their data */
+.canvas .svelte-flow__arrowhead polyline {
+	stroke: var(--route) !important;
+	fill: var(--route) !important;
+}
+.canvas.ig .svelte-flow__arrowhead polyline {
+	stroke: var(--ig-edge) !important;
+	fill: var(--ig-edge) !important;
+}
+.canvas.ig .svelte-flow__edge-label {
+	background: var(--ig-label-bg);
+	border-color: var(--ig-edge);
+	color: var(--ig-text);
+	font-weight: 700;
+}
+.canvas.ig .svelte-flow__handle {
+	border-color: var(--ig-text2);
+	background: var(--ig-surface);
+}
+.canvas.ig .svelte-flow__handle:hover,
+.canvas.ig .svelte-flow__handle.hot,
+.canvas.ig .svelte-flow__handle.connectingfrom {
+	background: color-mix(in srgb, var(--ig-text2) 25%, var(--ig-surface));
+}
+.canvas.ig .svelte-flow__minimap,
+.canvas.ig .svelte-flow__controls {
+	border-color: color-mix(in srgb, var(--ig-text2) 35%, transparent);
+}
+.canvas.ig-dark .signin h2 {
+	color: var(--ig-text);
+}
+.canvas.ig-dark .signin p {
+	color: var(--ig-text2);
+}
+.gate-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* B28: the open map's file was moved away outside Waypoint; nothing is saved until "Save it again" */
+.moved-bar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 6px 6px 14px;
+	background: var(--alert-soft-2);
+	color: var(--alert-ink-2);
+	border: 1px solid var(--alert-edge);
+	border-radius: 10px;
+	font-size: 13px;
+	font-weight: 600;
+	box-shadow: 0 6px 18px rgb(var(--shadow-rgb) / 0.12);
+}
+/* B36: long file names wrap inside the bar instead of pushing it off the canvas */
+.moved-bar.two-files {
+	max-width: min(560px, 100%);
+	padding: 8px 14px;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+.moved-bar button {
+	padding: 5px 12px;
+	border: 0;
+	border-radius: 7px;
+	background: var(--alert-ink-2);
+	color: var(--on-accent);
+	font: inherit;
+	font-size: 12.5px;
+	cursor: pointer;
+}
+.moved-bar button:focus-visible {
+	outline: 2px solid var(--route);
+	outline-offset: 2px;
+}
+
+/* B28: import clash (Replace, Keep both, Cancel) */
+.modal-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: var(--z-dialog);
+	display: grid;
+	place-items: center;
+	background: rgb(var(--shade-rgb) / 0.35);
+}
+.modal {
+	display: grid;
+	gap: 12px;
+	max-width: 460px;
+	padding: 22px 24px;
+	background: var(--surface, var(--surface));
+	border-radius: 12px;
+	box-shadow: 0 20px 50px rgb(var(--shadow-rgb) / 0.3);
+}
+.modal h2 {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: 20px;
+}
+.modal p {
+	margin: 0;
+	font-size: 13.5px;
+	color: var(--ink-2);
+}
+.modal .modal-note {
+	font-size: 12px;
+	color: var(--ink-3);
+}
+
+/* Responsive ------------------------------------------------------------------- */
+@media (max-width: 1180px) {
+	:root {
+		--lib-w: 232px;
+		--insp-w: 288px;
+	}
+	.save,
+	.account .local {
+		display: none;
+	}
+}
+
+@media (max-width: 900px) {
+	.app,
+	.app.library-closed {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: var(--topbar-h) minmax(0, 1fr) minmax(0, 42vh);
+	}
+	.app.outline-closed {
+		grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+	}
+	.app.outline-closed .outline-pane {
+		display: none;
+	}
+	.library {
+		position: fixed;
+		top: var(--topbar-h);
+		left: 0;
+		bottom: 0;
+		z-index: var(--z-drawer);
+		width: min(300px, 85vw);
+		box-shadow: 8px 0 30px rgb(var(--shadow-rgb) / 0.15);
+	}
+	.app.library-closed .library {
+		display: none;
+	}
+	.outline-pane {
+		border-left: 0;
+		border-top: 1px solid var(--rule-strong);
+		overflow-y: auto;
+	}
+	.brand span,
+	.status,
+	.segmented {
+		display: none;
+	}
+	.title {
+		width: 100%;
+		max-width: none;
+	}
+	.doc-title {
+		flex: 1;
+	}
+	.spacer {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* Title bar hidden: room at the top left for the ☰ button that brings it back */
+.app.topbar-hidden .library {
+	padding-top: 44px;
+}
+.app.topbar-hidden.library-closed .canvas .palette {
+	margin-top: 40px;
+}

@@ -1,0 +1,16 @@
+node_modules
+/build
+/build-portable
+/.svelte-kit
+/package
+.env
+.env.*
+!.env.example
+.DS_Store
+# Written into prod by scripts/ship.ps1 (B30); dev reads its version from git
+/version.json
+# Local Claude Code settings (preview server config)
+/.claude/
+
+# Browser checks: built files (B32)
+/checks/.out/

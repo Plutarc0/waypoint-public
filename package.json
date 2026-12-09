@@ -1,0 +1,32 @@
+{
+  "name": "waypoint",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "svelte-kit sync || echo ''",
+    "dev": "vite dev",
+    "build": "vite build",
+    "build:portable": "node scripts/build-portable.mjs",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "^3.0.8",
+    "@sveltejs/kit": "^2.22.0",
+    "@sveltejs/vite-plugin-svelte": "^5.1.0",
+    "@types/node": "^22.20.7",
+    "svelte": "^5.34.0",
+    "svelte-check": "^4.2.0",
+    "typescript": "^5.8.0",
+    "vite": "^6.3.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@azure/msal-browser": "^4.13.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.2.0",
+    "@fontsource-variable/public-sans": "^5.2.0",
+    "@xyflow/svelte": "^1.0.0",
+    "mermaid": "^12.4.1"
+  }
+}
