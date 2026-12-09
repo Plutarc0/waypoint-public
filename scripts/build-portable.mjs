@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** Waypoint Mini's version: shown in its top bar and in the file name. Raise it for each new thumb-drive copy. */
-const MINI_VERSION = 2;
+const MINI_VERSION = 3;
 
 const env = { ...process.env, WAYPOINT_PORTABLE: '1', WAYPOINT_PACKAGE: '1', WAYPOINT_MINI: String(MINI_VERSION) };
 const r = spawnSync('npx', ['vite', 'build'], { stdio: 'inherit', env, shell: process.platform === 'win32' });
