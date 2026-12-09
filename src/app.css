@@ -1187,6 +1187,16 @@ button.status {
 .canvas.ig-dark .signin p {
 	color: var(--ig-text2);
 }
+/* Review point 4: the first-start storage question warns about saving in the browser */
+.signin .storage-warning {
+	margin-top: 8px;
+	padding: 8px 10px;
+	border-left: 3px solid var(--signal);
+	background: var(--signal-soft);
+	color: var(--signal-ink);
+	border-radius: 4px;
+	font-size: 13px;
+}
 .gate-actions {
 	display: flex;
 	flex-wrap: wrap;

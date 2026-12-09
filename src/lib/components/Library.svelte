@@ -2,6 +2,9 @@
 	import type { ProcessSummary } from '$lib/types';
 	import { STATUS_LABEL } from '$lib/util';
 	import { listLabels } from '$lib/listnames';
+	import About from './About.svelte';
+	import { isPackage } from '$lib/edition';
+	import { BROWSER_SAVE_WARNING } from '$lib/storage/local';
 
 	interface Props {
 		maps: ProcessSummary[];
@@ -25,6 +28,8 @@
 		ondisconnectfolder?: () => void;
 	}
 	let { maps, currentId, storeName, unsavedId = null, canArchive = false, twoFileIds = [], onopen, oncreate, ondelete, onarchive, storageKind = 'local', folderSupported = false, integrations = [], note = '', onconnectfolder, ondisconnectfolder }: Props = $props();
+
+	let aboutOpen = $state(false);
 
 	let query = $state('');
 	const filtered = $derived(
@@ -133,7 +138,14 @@
 			<button type="button" class="store-btn" onclick={ondisconnectfolder}>Stop saving to this folder</button>
 		{:else if storageKind === 'local' && folderSupported}
 			<p>Save maps as files in a folder instead. Choose a folder your cloud storage syncs to back them up and share them.</p>
-			<button type="button" class="store-btn" onclick={onconnectfolder}>Save maps to a folder…</button>
+			<button type="button" class="store-btn" class:main={isPackage} onclick={onconnectfolder}>Save maps to a folder…</button>
+		{/if}
+		{#if storageKind === 'local' && isPackage}
+			<!-- Review point 4: say plainly what saving in the browser means -->
+			<p class="warn">{BROWSER_SAVE_WARNING}</p>
+			{#if !folderSupported}
+				<p class="warn">This browser can only save maps here. To keep them on a drive, open Waypoint in Chrome or Edge, or save each map with Export, Waypoint file.</p>
+			{/if}
 		{/if}
 		{#if integrations.length}
 			<div class="integrations">
@@ -143,10 +155,28 @@
 			</div>
 		{/if}
 		{#if note}<p class="note">{note}</p>{/if}
+		<button type="button" class="about-link" onclick={() => (aboutOpen = true)}>About Waypoint and licences</button>
 	</div>
 </div>
 
+{#if aboutOpen}<About onclose={() => (aboutOpen = false)} />{/if}
+
 <style>
+	.about-link {
+		display: block;
+		margin-top: 6px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink-3);
+		font-size: 11.5px;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+		cursor: pointer;
+	}
+	.about-link:hover {
+		color: var(--ink);
+	}
 	.lib {
 		display: flex;
 		flex-direction: column;
@@ -339,6 +369,21 @@
 	}
 	.foot p {
 		margin: 0 0 8px;
+	}
+	.store-btn.main {
+		border-color: var(--route);
+		background: var(--route);
+		color: var(--on-route);
+	}
+	.store-btn.main:hover {
+		background: var(--route-strong);
+	}
+	.foot .warn {
+		padding: 6px 8px;
+		border-left: 3px solid var(--signal);
+		background: var(--signal-soft);
+		color: var(--signal-ink);
+		border-radius: 4px;
 	}
 	.store-btn {
 		display: block;

@@ -4,6 +4,7 @@
 #   - Actions tab > "Waypoint Mini release" > Run workflow (on main)
 #   - or push a tag mini-N (N = MINI_VERSION in scripts/build-portable.mjs)
 # The version comes from MINI_VERSION. Release notes come from release-notes/mini-N.md when that file exists.
+# Each release's notes end with the file's SHA-256 checksum, so anyone can check their copy.
 # The release is never marked "latest", so the release-NNN Windows copies stay the main download.
 name: Waypoint Mini release
 
@@ -19,9 +20,10 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Actions pinned to full commit SHAs (review point 6): a moved tag cannot change what runs. Comment = version.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -53,7 +55,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           N: ${{ steps.v.outputs.n }}
         run: |
-          cp "build-portable/Waypoint Mini $N.html" "Waypoint-Mini-$N.html"
+          file="Waypoint-Mini-$N.html"
+          cp "build-portable/Waypoint Mini $N.html" "$file"
+          # SHA-256 checksum (review point 5): printed in the notes, so anyone can check that a copy on a drive is unchanged
+          sum=$(sha256sum "$file" | cut -d' ' -f1)
           notes="release-notes/mini-$N.md"
-          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --notes "Waypoint Mini $N: the portable one-file Waypoint. Download Waypoint-Mini-$N.html, copy it anywhere and double-click it."; fi
-          gh release create "mini-$N" "Waypoint-Mini-$N.html" --target "$GITHUB_SHA" --title "Waypoint Mini $N" --latest=false "$@"
+          if [ -f "$notes" ]; then cp "$notes" notes.md; else echo "Waypoint Mini $N: the portable one-file Waypoint. Download $file, copy it anywhere and double-click it." > notes.md; fi
+          cat >> notes.md <<EOF
+
+          ## Check your copy
+          SHA-256 of \`$file\`:
+
+          \`\`\`
+          $sum
+          \`\`\`
+
+          To check a copy, compare this with what your computer works out:
+          - **Windows (PowerShell):** \`(Get-FileHash .\\$file -Algorithm SHA256).Hash\`
+          - **macOS or Linux:** \`shasum -a 256 $file\`
+
+          The letters can be upper or lower case. If any other character differs, the file was changed: download it again from here.
+          EOF
+          gh release create "mini-$N" "$file" --target "$GITHUB_SHA" --title "Waypoint Mini $N" --latest=false --notes-file notes.md
