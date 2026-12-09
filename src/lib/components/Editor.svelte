@@ -41,7 +41,7 @@
 
 	import { ui, actions, setNotation, applyTheme, toggleTheme, followWindowsTheme, setOutlineOpen, setKeyOpen, setMinimapOpen, setLoopBacks, setBpmnJoins, setTopbarHidden } from '$lib/state.svelte';
 	import { createStore, type ProcessStore } from '$lib/storage';
-	import { LocalStore } from '$lib/storage/local';
+	import { LocalStore, BROWSER_SAVE_WARNING, browserChosen, chooseBrowser } from '$lib/storage/local';
 	import {
 		FolderStore,
 		folderSupported,
@@ -120,6 +120,8 @@
 	const canUseFolder = folderSupported();
 	/** A remembered folder that needs the user's permission again after a restart */
 	let folderToReconnect = $state.raw<FileSystemDirectoryHandle | null>(null);
+	/** Review point 4: first start of a released copy in Chrome or Edge asks where maps go, a folder first */
+	let chooseStorage = $state(false);
 	let infographicOpen = $state(false);
 	let mermaidOpen = $state(false);
 
@@ -703,6 +705,9 @@
 						folderToReconnect = handle;
 						return;
 					}
+				} else if (isPackage && !browserChosen()) {
+					chooseStorage = true;
+					return;
 				}
 			}
 			await loadLibrary();
@@ -873,6 +878,8 @@
 
 	// Library actions --------------------------------------------------------------
 	async function createMap() {
+		// Review point 4: nothing is saved anywhere until the first-start question is answered
+		if (chooseStorage) return showToast('Choose where your maps are saved first.');
 		const m = createBlankMap();
 		if (!dropHeldChanges()) return;
 		try {
@@ -1997,6 +2004,7 @@
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
 		input.value = '';
+		if (chooseStorage) return showToast('Choose where your maps are saved first.');
 		if (!file) return;
 		try {
 			let m = parseProcessJson(await file.text());
@@ -2092,10 +2100,10 @@
 		await loadLibrary();
 	}
 
-	async function connectFolder() {
+	async function connectFolder(): Promise<boolean> {
 		try {
 			const handle = await pickFolder();
-			if (!handle) return;
+			if (!handle) return false;
 			const folder = new FolderStore(handle);
 			const inFolder = new Set((await folder.list()).map((m) => m.id));
 			// Offer to bring the maps made so far in this browser along
@@ -2112,16 +2120,27 @@
 				}
 			}
 			await rememberFolder(handle);
+			chooseBrowser(false);
+			chooseStorage = false;
 			await useStore(folder);
 			showToast(`Maps are now saved in “${handle.name}”.`);
+			return true;
 		} catch (err) {
 			showToast(`That folder could not be used: ${errorText(err)}`);
+			return false;
 		}
+	}
+
+	async function saveInBrowser() {
+		chooseBrowser(true);
+		chooseStorage = false;
+		await loadLibrary();
 	}
 
 	async function disconnectFolder() {
 		if (!confirm('Stop saving to this folder?\n\nThe files stay in the folder. Waypoint goes back to the maps saved in this browser.')) return;
 		await forgetFolder();
+		chooseBrowser(true);
 		await useStore(new LocalStore());
 		showToast('Maps are saved in this browser again.');
 	}
@@ -2601,6 +2620,16 @@
 					<button type="button" class="primary" onclick={reconnectFolder}>Reconnect folder</button>
 					<button type="button" class="ghost" onclick={useBrowserForNow}>Use this browser for now</button>
 				</div>
+			</div>
+		{:else if chooseStorage}
+			<div class="signin storage-choice">
+				<h2>Where should your maps be saved?</h2>
+				<p>Choose a folder, for example on your drive or one your cloud storage syncs. Each map is saved there as a file you can copy, back up and share.</p>
+				<div class="gate-actions">
+					<button type="button" class="primary" onclick={connectFolder}>Choose a folder…</button>
+					<button type="button" class="ghost" onclick={saveInBrowser}>Save in this browser instead</button>
+				</div>
+				<p class="storage-warning">{BROWSER_SAVE_WARNING}</p>
 			</div>
 		{:else if loaded && !meta && maps.length === 0}
 			<!-- Empty folder, empty screen: nothing is written until a map gets its first real change (B28) -->

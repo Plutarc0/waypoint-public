@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { codeChanged, fromDescribe, fromVersionFile, type Version } from './src/lib/version';
+import { thirdPartyNotices } from './src/lib/third-party-notices';
 
 /** Which build this is, worked out once when Vite starts (B30). Dev has git; prod has version.json. */
 function readVersion(): Version {
@@ -35,7 +36,7 @@ function readVersion(): Version {
 }
 
 export default defineConfig({
-	plugins: [sveltekit()],
+	plugins: [sveltekit(), thirdPartyNotices()],
 	// The portable build (svelte.config.js) inlines fonts too, so the one file carries everything
 	...(process.env.WAYPOINT_PORTABLE === '1' ? { build: { assetsInlineLimit: () => true } } : {}),
 	define: {
