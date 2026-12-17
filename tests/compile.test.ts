@@ -21,6 +21,8 @@ describe('map compiler (B86)', () => {
 		expect(map.edges.map((e) => e.id)).toEqual(['e1', 'e2', 'e3', 'e4', 'e5', 'e6']);
 		expect(map.edges.find((e) => e.id === 'e6')?.data).toEqual({ dashed: true });
 		expect(map.edges.find((e) => e.id === 'e3')?.label).toBe('Yes');
+		// The compiler chooses no arrow sides: Waypoint does
+		for (const e of map.edges) expect(e.sourceHandle ?? e.targetHandle).toBeUndefined();
 		expect(map.paths).toEqual([{ id: 'path-1', name: 'Large purchase', choices: { 's-check': 'e3' } }]);
 		const submit = steps.find((s) => s.id === 's-submit')!.data as StepData;
 		expect(submit.description).toBe(

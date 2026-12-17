@@ -248,11 +248,12 @@ export function compileSpec(text: string, opts: { date?: string } = {}): Compile
 		return { ...n, measured: { width: size.w, height: size.h } };
 	});
 
-	// Arrows: e1, e2 ... in spec order. Sides as the editor sets them when it adds an arrow itself
-	// ("add next step" and the quick-add menu): out of the right side, into the left.
-	const edges: Edge[] = spec.arrows.map((a, i) =>
-		makeEdge(`e${i + 1}`, a.from, 'r', a.to, 'l', { label: a.label, dashed: a.dashed })
-	);
+	// Arrows: e1, e2 ... in spec order. No sides (handles): the compiler does not choose them, and
+	// Waypoint treats an arrow without them as it always has (router.ts linksOf), so the app decides.
+	const edges: Edge[] = spec.arrows.map((a, i) => {
+		const { sourceHandle: _s, targetHandle: _t, ...e } = makeEdge(`e${i + 1}`, a.from, '', a.to, '', { label: a.label, dashed: a.dashed });
+		return e as Edge;
+	});
 
 	let nodes: Node[] = tidyLayout([...lanes, ...phases, ...steps], edges);
 	nodes = syncFrame(nodes).map((n) => {

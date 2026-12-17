@@ -81,8 +81,8 @@ path "Large purchase": s-check=s-approve    # saved path: decision=chosen next s
 - Icons (infographic): play, flag, check, clipboard, help, layers, document, user, users, mail, chat,
   approve, sign, search, cart, money, calendar, clock, laptop, database, settings, truck, plane, alert,
   link. The compiler lists them if one is wrong.
-- Arrow ids are made for you: `e1`, `e2` ... in spec order. Arrows leave a step on its right and
-  enter on the left, as the editor does when it adds an arrow; Waypoint routes them round shapes.
+- Arrow ids are made for you: `e1`, `e2` ... in spec order. The compiler sets no arrow sides:
+  Waypoint chooses them and routes arrows round shapes.
 - Options: `--date YYYY-MM-DD` sets the created and updated date (default 2026-01-01), so the same
   spec always gives the same file. Without an output name the file is written next to the spec.
 

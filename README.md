@@ -62,8 +62,8 @@ phase [<id>] "<label>"               steps after it belong to this phase, until 
 path "<name>": <decisionId>=<targetId>, ...   saved path
 ```
 
-- Arrow ids are `e1`, `e2` ... in spec order; arrows leave on the right and enter on the left, as the editor
-  sets them when it adds an arrow itself. Dates come from `--date` (default 2026-01-01), so the same spec
+- Arrow ids are `e1`, `e2` ... in spec order. Arrows carry no sides (handles): Waypoint picks them as it does
+  for any arrow without them. Dates come from `--date` (default 2026-01-01), so the same spec
   gives the same bytes.
 - Exit code 2: a mistake in the spec (unknown lane, duplicate id, arrow to a missing step, unknown kind),
   listed with line numbers; nothing is written. Exit code 1: the map check found a dead end, a step with no
