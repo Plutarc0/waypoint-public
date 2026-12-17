@@ -1,0 +1,4 @@
+lane a "A"
+start s1 "Go" @a
+end e1 "Done" @a
+s1 -> missing

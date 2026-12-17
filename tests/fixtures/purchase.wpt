@@ -1,0 +1,37 @@
+# Purchase request approval: every kind, two lanes, two phases, a dashed arrow and a saved path
+title: Purchase request approval
+description: How an employee asks to buy something and who approves it.
+owner: Procurement
+status: draft
+id: map-purchase-compiled
+
+lane req "Requester"
+lane mgr "Line manager"
+
+phase "Request"
+start s-start "Need identified" @req
+task s-submit "Submit purchase request" @req
+  owner: Requester
+  system: Purchasing portal
+  duration: 15 min
+  icon: mail
+  description: Fill in the request form in the portal.
+  - Attach a quote for anything over CHF 1,000
+  - Choose the cost centre from the list
+decision s-check "Over CHF 5,000?" @mgr
+
+phase "Approval"
+subprocess s-approve "Approve request" @mgr
+  shortLabel: Approve
+  link: https://example.com/policy#approval
+document s-po "Purchase order" @req
+end s-end "Order placed" @req
+
+s-start -> s-submit
+s-submit -> s-check
+s-check -> s-approve : Yes
+s-check -> s-end : No
+s-approve -> s-end
+s-approve ..> s-po
+
+path "Large purchase": s-check=s-approve
