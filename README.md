@@ -34,6 +34,42 @@ attaches it to a new release `mini-N`.
 - Maps saved in the browser stay in that browser on that computer, not on the drive.
 - To keep maps on the drive, choose **Save maps to a folder…** and pick a folder on the drive (Chrome or Edge).
 
+## Compile a map from text
+
+`scripts/compile.ts` turns a short text spec into a `.waypoint.json` that Waypoint and Waypoint Mini import
+(**File > Import…**) as if a person had drawn it. It uses the app's own helpers, Tidy and file writer, so the
+format cannot drift. Scripts only: nothing here is shipped in the app.
+
+```
+node scripts/run.mjs scripts/compile.ts <spec.wpt> [out.waypoint.json] [--date YYYY-MM-DD]
+node scripts/build-skill.mjs     # Claude skill: build-skill/waypoint-map-compiler.zip
+```
+
+The skill zip holds `SKILL.md` and one self-contained `compile.mjs` that needs only Node 18+ (no checkout, no
+`npm install`): `node compile.mjs <spec.wpt> [out.waypoint.json]`. Upload the zip in claude.ai (**Plugins > Add > Upload plugin**,
+or **Customize > Skills > + > Upload a skill**; code execution must be on), then ask Claude for a Waypoint map of a process.
+
+Spec format, one item per line (`#` starts a comment):
+
+```
+title: ...   description: ...   owner: ...   status: draft|review|published   id: map-...
+lane <id> "<label>"                  lanes top to bottom, in order
+phase [<id>] "<label>"               steps after it belong to this phase, until the next phase line
+<kind> <id> "<label>" @<laneId>      kind = start|task|decision|subprocess|document|end
+    key: value                       indented, optional: owner, system, duration, link, icon, shortLabel, description
+    - bullet                         under a description line: a bullet, as the app reads them
+<a> -> <b> [: label]                 arrow; ..> instead of -> for a dashed one
+path "<name>": <decisionId>=<targetId>, ...   saved path
+```
+
+- Arrow ids are `e1`, `e2` ... in spec order; arrows leave on the right and enter on the left, as the editor
+  sets them when it adds an arrow itself. Dates come from `--date` (default 2026-01-01), so the same spec
+  gives the same bytes.
+- Exit code 2: a mistake in the spec (unknown lane, duplicate id, arrow to a missing step, unknown kind),
+  listed with line numbers; nothing is written. Exit code 1: the map check found a dead end, a step with no
+  way in, an unlabelled branch or an unknown id in a saved path; the file is still written.
+- Example: `tests/fixtures/purchase.wpt`. Tests: `npx vitest run tests/compile.test.ts`.
+
 ## Licence
 
 MIT, see LICENSE.
