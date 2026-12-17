@@ -1,0 +1,4 @@
+lane a "A"
+start s1 "Go" @a
+task t1 "Work" @nowhere
+s1 -> t1

@@ -14,3 +14,6 @@ node_modules
 
 # Browser checks: built files (B32)
 /checks/.out/
+
+# Claude skill (scripts/build-skill.mjs)
+/build-skill
